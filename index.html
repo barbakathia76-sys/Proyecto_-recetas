@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sistema Digital de Recetas — JIC 2026</title>
+<style>
+  :root{
+    --azul-osc:#0a2d5e;
+    --azul:#1a4f8a;
+    --azul-cl:#2b7fc1;
+    --cian:#00b4d8;
+    --cian-cl:#90e0ef;
+    --cian-xl:#caf0f8;
+    --blanco:#ffffff;
+    --gris-xl:#f0f4f8;
+    --gris-cl:#e2e8f0;
+    --gris:#64748b;
+    --gris-osc:#334155;
+    --rojo:#c53030;
+    --ff-titulo:'Georgia',serif;
+    --ff-cuerpo:'Segoe UI',Arial,sans-serif;
+    --radius:12px;
+    --sombra:0 4px 20px rgba(10,45,94,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:var(--ff-cuerpo);background:var(--gris-xl);color:var(--gris-osc);line-height:1.7;}
+
+  /* NAV */
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:var(--azul-osc);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 36px;height:62px;
+    box-shadow:0 2px 16px rgba(0,0,0,.25);
+  }
+  .nav-logo{
+    font-family:var(--ff-titulo);font-size:1rem;font-weight:bold;
+    color:#fff;display:flex;align-items:center;gap:10px;
+  }
+  .nav-logo .cruz{
+    background:var(--cian);color:var(--azul-osc);
+    width:28px;height:28px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1rem;font-weight:900;
+  }
+  .nav-logo span{color:var(--cian-cl);}
+  .nav-links{display:flex;gap:22px;list-style:none;}
+  .nav-links a{color:rgba(255,255,255,.8);text-decoration:none;font-size:.85rem;transition:color .2s;}
+  .nav-links a:hover{color:var(--cian);}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(135deg,var(--azul-osc) 0%,var(--azul) 60%,var(--azul-cl) 100%);
+    color:#fff;padding:84px 40px 72px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300b4d8' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-tag{
+    display:inline-block;
+    background:rgba(0,180,216,.2);border:1px solid rgba(0,180,216,.4);
+    border-radius:20px;padding:5px 16px;font-size:.78rem;
+    letter-spacing:1.2px;text-transform:uppercase;color:var(--cian);
+    margin-bottom:22px;position:relative;
+  }
+  .hero h1{
+    font-family:var(--ff-titulo);
+    font-size:clamp(1.8rem,4vw,2.8rem);
+    line-height:1.25;max-width:800px;margin:0 auto 20px;
+    position:relative;
+  }
+  .hero h1 em{font-style:normal;color:var(--cian);}
+  .hero p{max-width:620px;margin:0 auto 34px;font-size:1rem;opacity:.88;position:relative;}
+  .hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;}
+  .btn{
+    padding:12px 26px;border-radius:8px;font-size:.93rem;
+    font-weight:600;text-decoration:none;border:none;cursor:pointer;
+    transition:transform .2s,box-shadow .2s;
+  }
+  .btn-primary{background:var(--cian);color:var(--azul-osc);}
+  .btn-outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5);}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.25);}
+  .hero-stats{
+    display:flex;gap:32px;justify-content:center;flex-wrap:wrap;
+    margin-top:48px;padding-top:36px;
+    border-top:1px solid rgba(255,255,255,.15);
+    position:relative;
+  }
+  .stat-hero{text-align:center;}
+  .stat-hero strong{display:block;font-size:1.7rem;color:var(--cian);font-family:var(--ff-titulo);}
+  .stat-hero span{font-size:.78rem;opacity:.7;}
+
+  /* SECCIONES */
+  section{padding:70px 40px;}
+  .container{max-width:1060px;margin:0 auto;}
+  .sec-tag{color:var(--cian);font-size:.75rem;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:8px;}
+  .sec-titulo{font-family:var(--ff-titulo);font-size:clamp(1.4rem,3vw,2rem);color:var(--azul-osc);margin-bottom:10px;}
+  .sec-sub{color:var(--gris);max-width:640px;margin-bottom:40px;font-size:.95rem;}
+  .sec-divider{width:48px;height:4px;background:var(--cian);border-radius:4px;margin:12px 0 34px;}
+
+  /* PROBLEMA */
+  .problema{background:var(--blanco);}
+  .prob-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;}
+  .prob-texto p{color:var(--gris);margin-bottom:14px;font-size:.95rem;}
+  .prob-texto p strong{color:var(--azul);}
+  .stats-box{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .stat-card{
+    background:var(--gris-xl);border-radius:var(--radius);
+    padding:22px 16px;text-align:center;
+    border-top:3px solid var(--cian);
+  }
+  .stat-card strong{display:block;font-size:1.9rem;color:var(--azul);font-family:var(--ff-titulo);}
+  .stat-card span{font-size:.78rem;color:var(--gris);}
+  .decreto{
+    margin-top:20px;background:var(--cian-xl);
+    border-left:4px solid var(--cian);border-radius:8px;
+    padding:16px 20px;font-size:.88rem;color:var(--azul-osc);
+  }
+  .decreto strong{display:block;margin-bottom:4px;color:var(--azul);}
+
+  /* METODOLOGÍA */
+  .metodo{background:var(--gris-xl);}
+  .flow{display:flex;gap:24px;overflow-x:auto;padding-bottom:8px;}
+  .flow-item{
+    flex:1;min-width:155px;background:var(--blanco);
+    border-radius:var(--radius);padding:22px 16px;text-align:center;
+    box-shadow:var(--sombra);position:relative;
+  }
+  .flow-item:not(:last-child)::after{
+    content:'→';position:absolute;right:-18px;top:50%;
+    transform:translateY(-50%);font-size:1.4rem;color:var(--cian);
+  }
+  .flow-ico{font-size:1.8rem;margin-bottom:10px;}
+  .flow-item h4{font-size:.88rem;color:var(--azul);margin-bottom:5px;font-weight:700;}
+  .flow-item p{font-size:.77rem;color:var(--gris);}
+  .flow-num{
+    position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+    background:var(--cian);color:var(--azul-osc);
+    width:22px;height:22px;border-radius:50%;
+    font-size:.72rem;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* SISTEMA */
+  .sistema{background:var(--blanco);}
+  .modulos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;}
+  .modulo{
+    border:1.5px solid var(--gris-cl);border-radius:var(--radius);
+    padding:22px 18px;transition:border-color .2s,box-shadow .2s,transform .2s;
+  }
+  .modulo:hover{border-color:var(--cian);box-shadow:var(--sombra);transform:translateY(-3px);}
+  .modulo-ico{font-size:1.7rem;margin-bottom:10px;}
+  .modulo h4{font-size:.92rem;font-weight:700;color:var(--azul-osc);margin-bottom:6px;}
+  .modulo p{font-size:.81rem;color:var(--gris);}
+  .tech{
+    display:inline-block;margin-top:10px;
+    background:var(--cian-xl);color:var(--azul);
+    font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:20px;
+  }
+  .diagrama{
+    margin-top:44px;background:var(--azul-osc);border-radius:var(--radius);
+    padding:30px;color:#fff;text-align:center;
+  }
+  .diagrama h3{font-family:var(--ff-titulo);margin-bottom:20px;color:var(--cian);}
+  .diag-flow{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;font-size:.82rem;}
+  .diag-node{
+    background:rgba(255,255,255,.1);border:1px solid rgba(0,180,216,.3);
+    border-radius:8px;padding:10px 14px;line-height:1.4;
+  }
+  .diag-arrow{color:var(--cian);font-size:1.2rem;}
+
+  /* COSTOS */
+  .costos{background:var(--gris-xl);}
+  .cost-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .cost-tabla{background:var(--blanco);border-radius:var(--radius);overflow:hidden;box-shadow:var(--sombra);}
+  .cost-tabla h3{background:var(--azul);color:#fff;padding:14px 20px;font-size:.92rem;}
+  .cost-tabla table{width:100%;border-collapse:collapse;font-size:.83rem;}
+  .cost-tabla th{background:var(--gris-xl);padding:10px 16px;text-align:left;color:var(--azul);font-weight:700;}
+  .cost-tabla td{padding:10px 16px;border-bottom:1px solid var(--gris-cl);color:var(--gris-osc);}
+  .cost-tabla tr:last-child td{border-bottom:none;font-weight:700;background:var(--cian-xl);color:var(--azul-osc);}
+  .cost-total{
+    margin-top:22px;background:var(--azul);color:#fff;
+    border-radius:var(--radius);padding:20px 28px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .cost-total h3{font-size:.95rem;opacity:.85;}
+  .cost-total strong{font-size:1.6rem;font-family:var(--ff-titulo);color:var(--cian);}
+
+  /* RESULTADOS */
+  .resultados{background:var(--blanco);}
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;}
+  .res-card{
+    background:var(--gris-xl);border-radius:var(--radius);
+    padding:24px 20px;border-top:4px solid var(--azul-cl);
+    transition:transform .2s;
+  }
+  .res-card:hover{transform:translateY(-3px);}
+  .res-card h4{color:var(--azul-osc);font-size:.92rem;margin-bottom:7px;}
+  .res-card p{font-size:.82rem;color:var(--gris);}
+
+  /* EXPERIENCIAS */
+  .internac{background:var(--gris-xl);}
+  .paises{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .pais{background:var(--blanco);border-radius:var(--radius);padding:26px;box-shadow:var(--sombra);}
+  .pais-flag{font-size:2rem;margin-bottom:10px;}
+  .pais h4{color:var(--azul);font-weight:700;margin-bottom:8px;font-size:.95rem;}
+  .pais p{font-size:.83rem;color:var(--gris);}
+
+  /* EQUIPO */
+  .equipo{background:var(--blanco);}
+  .team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px;margin-bottom:36px;}
+  .team-card{
+    background:var(--gris-xl);border-radius:var(--radius);
+    padding:28px 20px;text-align:center;box-shadow:var(--sombra);
+  }
+  .team-avatar{
+    width:70px;height:70px;border-radius:50%;
+    background:linear-gradient(135deg,var(--azul-cl),var(--cian));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem;font-weight:700;color:#fff;
+    margin:0 auto 14px;font-family:var(--ff-titulo);
+  }
+  .team-card h4{color:var(--azul-osc);font-weight:700;margin-bottom:3px;}
+  .team-card .rol{font-size:.78rem;color:var(--cian);font-weight:600;margin-bottom:8px;}
+  .team-card p{font-size:.8rem;color:var(--gris);}
+  .resp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:24px;}
+  .resp-item{
+    background:var(--cian-xl);border-radius:10px;padding:18px;
+    border-left:4px solid var(--cian);
+  }
+  .resp-item h5{color:var(--azul);font-size:.85rem;margin-bottom:6px;}
+  .resp-item p{font-size:.79rem;color:var(--gris-osc);}
+  .consid-card{
+    background:var(--gris-xl);border-radius:var(--radius);
+    padding:22px 24px;margin-bottom:14px;
+    border-left:4px solid var(--azul-cl);
+  }
+  .consid-card h5{color:var(--azul);font-size:.9rem;margin-bottom:6px;}
+  .consid-card p{font-size:.83rem;color:var(--gris);}
+
+  /* IA ÉTICA */
+  .ia-etica{background:var(--gris-xl);}
+  .ia-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .ia-card{background:var(--blanco);border-radius:var(--radius);padding:24px;box-shadow:var(--sombra);}
+  .ia-card h4{color:var(--azul-osc);font-weight:700;margin-bottom:10px;}
+  .ia-card p,.ia-card li{font-size:.83rem;color:var(--gris);margin-bottom:6px;}
+  .ia-card ul{padding-left:16px;}
+  .tag-tool{
+    display:inline-block;background:var(--azul);color:#fff;
+    font-size:.71rem;padding:3px 10px;border-radius:20px;margin:3px 3px 3px 0;
+  }
+  .prompt-box{
+    background:#0f172a;color:#7dd3fc;border-radius:8px;
+    padding:14px 16px;font-family:monospace;font-size:.76rem;
+    margin-top:10px;white-space:pre-wrap;
+  }
+
+  /* CONCLUSIONES */
+  .conclusiones{
+    background:linear-gradient(135deg,var(--azul-osc) 0%,var(--azul) 100%);
+    color:#fff;text-align:center;
+  }
+  .conclusiones .sec-titulo{color:#fff;}
+  .conclusiones .sec-sub{color:rgba(255,255,255,.75);margin:0 auto 36px;}
+  .concl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;text-align:left;}
+  .concl-item{background:rgba(255,255,255,.08);border-radius:var(--radius);padding:20px;border-top:3px solid var(--cian);}
+  .concl-item h4{color:var(--cian);margin-bottom:7px;font-size:.9rem;}
+  .concl-item p{font-size:.81rem;opacity:.82;}
+
+  /* FOOTER */
+  footer{
+    background:var(--azul-osc);color:rgba(255,255,255,.6);
+    text-align:center;padding:28px 20px;font-size:.81rem;
+  }
+  footer strong{color:#fff;}
+
+  /* RESPONSIVE */
+  @media(max-width:700px){
+    nav{padding:0 16px;}
+    .nav-links{gap:10px;}
+    .nav-links a{font-size:.76rem;}
+    section{padding:50px 20px;}
+    .prob-grid,.cost-grid,.paises,.ia-grid{grid-template-columns:1fr;}
+    .flow{flex-direction:column;}
+    .flow-item:not(:last-child)::after{content:'↓';right:50%;top:auto;bottom:-18px;transform:translateX(50%);}
+    .flow-item+.flow-item{margin-left:0;margin-top:28px;}
+    .hero{padding:54px 20px 48px;}
+    .hero-stats{gap:20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="cruz">✚</div>
+    <span>SistemaRecetas</span> · JIC 2026
+  </div>
+  <ul class="nav-links">
+    <li><a href="#problema">Problema</a></li>
+    <li><a href="#sistema">Sistema</a></li>
+    <li><a href="#resultados">Resultados</a></li>
+    <li><a href="#equipo">Equipo</a></li>
+    <li><a href="#ia">Uso de IA</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">JIC-Nacional 2026 · X Congreso IESTEC · UTP Veraguas</div>
+  <h1>Sistema digital integrado para <em>gestión de recetas</em> y acceso a medicamentos en Veraguas</h1>
+  <p>Una propuesta tecnológica que combina IoT, Inteligencia Artificial y bases de datos para garantizar que los pacientes asegurados reciban sus medicamentos a tiempo y sin interrupciones.</p>
+  <div class="hero-btns">
+    <a href="#sistema" class="btn btn-primary">Ver el sistema →</a>
+    <a href="#problema" class="btn btn-outline">¿Cuál es el problema?</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-hero"><strong>148,351</strong><span>asegurados en Veraguas</span></div>
+    <div class="stat-hero"><strong>130/610</strong><span>medicamentos sin stock (CSS, 2022)</span></div>
+    <div class="stat-hero"><strong>80%</strong><span>de asegurados afectados</span></div>
+    <div class="stat-hero"><strong>3</strong><span>hospitales cubiertos</span></div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="problema" id="problema">
+  <div class="container">
+    <p class="sec-tag">El problema</p>
+    <h2 class="sec-titulo">¿Por qué los pacientes no reciben sus medicamentos?</h2>
+    <div class="sec-divider"></div>
+    <div class="prob-grid">
+      <div class="prob-texto">
+        <p>En la provincia de Veraguas, los pacientes asegurados enfrentan <strong>desigualdades graves en la disponibilidad de fármacos</strong>. Un medicamento puede encontrarse en un hospital y estar agotado en otro, sin que nadie lo sepa en tiempo real.</p>
+        <p>Esto obliga a los pacientes a <strong>comprar de su propio bolsillo</strong> medicamentos que debería proveer la Caja de Seguro Social, a pesar de que realizan aportes mensuales al sistema de salud.</p>
+        <p>La raíz del problema es doble: <strong>administración deficiente de inventarios</strong> y <strong>ausencia de una plataforma tecnológica integrada</strong> que permita visibilidad en tiempo real sobre los stocks disponibles.</p>
+        <div class="decreto">
+          <strong>📋 Decreto Ejecutivo N.º 419 — 14 de febrero de 2024</strong>
+          El Art. 6 exige garantizar la disponibilidad oportuna de medicamentos. El Art. 8 exige mecanismos de control y trazabilidad. La realidad operativa en Veraguas contradice ambos mandatos.
+        </div>
+      </div>
+      <div class="stats-box">
+        <div class="stat-card"><strong>80%</strong><span>de asegurados afectados por desabastecimiento en 2022</span></div>
+        <div class="stat-card"><strong>130</strong><span>de 610 medicamentos básicos sin stock en la CSS</span></div>
+        <div class="stat-card"><strong>5.29%</strong><span>de la población asegurada del país vive en Veraguas</span></div>
+        <div class="stat-card"><strong>0</strong><span>plataformas digitales integradas activas en farmacias CSS Veraguas</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METODOLOGÍA -->
+<section class="metodo" id="metodo">
+  <div class="container">
+    <p class="sec-tag">Metodología</p>
+    <h2 class="sec-titulo">¿Cómo investigamos el problema?</h2>
+    <div class="sec-divider"></div>
+    <p class="sec-sub">Aplicamos rastreo de procesos con observación directa en farmacias hospitalarias, revisión normativa y análisis de experiencias internacionales.</p>
+    <div class="flow">
+      <div class="flow-item">
+        <div class="flow-num">1</div>
+        <div class="flow-ico">🔍</div>
+        <h4>Observación directa</h4>
+        <p>Análisis de dinámicas de inventario en farmacias de la CSS en Veraguas.</p>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">2</div>
+        <div class="flow-ico">📊</div>
+        <h4>Datos estadísticos</h4>
+        <p>Revisión de cifras del INEC y registros de la Dirección Nacional de Informática.</p>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">3</div>
+        <div class="flow-ico">🌍</div>
+        <h4>Casos internacionales</h4>
+        <p>Estudio de soluciones en Perú (ESSALUD) y Portugal (sector farmacéutico).</p>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">4</div>
+        <div class="flow-ico">💡</div>
+        <h4>Diseño de solución</h4>
+        <p>Propuesta tecnológica con módulos integrados basados en los hallazgos.</p>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">5</div>
+        <div class="flow-ico">💰</div>
+        <h4>Análisis económico</h4>
+        <p>Estimación de costos de hardware y software para 3 hospitales.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SISTEMA -->
+<section class="sistema" id="sistema">
+  <div class="container">
+    <p class="sec-tag">El sistema propuesto</p>
+    <h2 class="sec-titulo">Una solución digital con 9 módulos integrados</h2>
+    <div class="sec-divider"></div>
+    <p class="sec-sub">Cubre todo el ciclo: desde que el médico prescribe hasta que el paciente recibe su medicamento, con trazabilidad completa en cada paso.</p>
+    <div class="modulos">
+      <div class="modulo">
+        <div class="modulo-ico">🌐</div>
+        <h4>Interfaz web</h4>
+        <p>Accesible desde cualquier dispositivo. Muestra disponibilidad de medicamentos en tiempo real y conecta recetas con inventario automáticamente.</p>
+        <span class="tech">Angular</span>
+      </div>
+      <div class="modulo">
+        <div class="modulo-ico">🔐</div>
+        <h4>Autenticación</h4>
+        <p>Pacientes acceden con carnet asegurado. Personal administrativo con usuario y contraseña. Accesos diferenciados y seguros por rol.</p>
+        <span class="tech">Angular + MySQL</span>
+      </div>
+      <div class="modulo">
+        <div class="modulo-ico">📱</div>
+        <h4>Escáner de recetas (OCR)</h4>
+        <p>El paciente fotografía su receta desde el celular o PC. El sistema extrae el texto y lo registra en la base de datos sin transcripción manual.</p>
+        <span class="tech">Google Vision API</span>
+      </div>
+      <div class="modulo">
+        <div class="modulo-ico">🗄️</div>
+        <h4>Base de datos integrada</h4>
+        <p>Almacena pacientes, recetas digitalizadas, inventarios, trazabilidad y alertas en tablas interconectadas con actualización en tiempo real.</p>
+        <span class="tech">MySQL</span>
+      </div>
+      <div class="modulo">
+        <div class="modulo-ico">📡</div>
+        <h4>Sensores IoT</h4>
+        <p>Al recibir o entregar un medicamento, el personal escanea el código de barras. El Arduino actualiza el inventario automáticamente vía WiFi.</p>
+        <span class="tech">Arduino + Código de barras</span>
+      </div>
+      <div class="modulo">
+        <div class="modulo-ico">🤖</div>
+        <h4>Motor de Inteligencia Artificial</h4>
+        <p>Analiza patrones de consumo y predice desabastecimientos antes de que ocurran. Genera alertas preventivas para el personal hospitalario.</p>
+        <span class="tech">TensorFlow</span>
+      </div>
+      <div class="modulo">
+        <div class="modulo-ico">🔔</div>
+        <h4>Módulo de alertas</h4>
+        <p>Notificaciones instantáneas al paciente (medicamento no disponible) y al administrador (stock crítico o predicción de agotamiento).</p>
+        <span class="tech">Firebase Cloud Messaging</span>
+      </div>
+      <div class="modulo">
+        <div class="modulo-ico">🖥️</div>
+        <h4>Panel administrativo</h4>
+        <p>Centro de control hospitalario: reportes de stock, autorización de movimientos, coordinación de compras y visualización de inventarios en tiempo real.</p>
+        <span class="tech">Angular</span>
+      </div>
+      <div class="modulo">
+        <div class="modulo-ico">🔁</div>
+        <h4>Trazabilidad completa</h4>
+        <p>Cada medicamento queda registrado con fecha, hora y responsable desde su ingreso al inventario hasta la entrega final al paciente.</p>
+        <span class="tech">MySQL + IoT + TensorFlow</span>
+      </div>
+    </div>
+
+    <div class="diagrama">
+      <h3>Flujo del sistema</h3>
+      <div class="diag-flow">
+        <div class="diag-node">👤 Paciente<br><small>escanea receta</small></div>
+        <div class="diag-arrow">→</div>
+        <div class="diag-node">📱 OCR<br><small>Google Vision API</small></div>
+        <div class="diag-arrow">→</div>
+        <div class="diag-node">🗄️ MySQL<br><small>base de datos</small></div>
+        <div class="diag-arrow">→</div>
+        <div class="diag-node">📡 IoT<br><small>Arduino + barras</small></div>
+        <div class="diag-arrow">→</div>
+        <div class="diag-node">🤖 IA<br><small>TensorFlow</small></div>
+        <div class="diag-arrow">→</div>
+        <div class="diag-node">🔔 Alerta<br><small>Firebase FCM</small></div>
+        <div class="diag-arrow">→</div>
+        <div class="diag-node">🏥 Personal<br><small>toma decisión</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COSTOS -->
+<section class="costos" id="costos">
+  <div class="container">
+    <p class="sec-tag">Viabilidad económica</p>
+    <h2 class="sec-titulo">Costos estimados para 3 hospitales</h2>
+    <div class="sec-divider"></div>
+    <div class="cost-grid">
+      <div class="cost-tabla">
+        <h3>🔩 Costos de hardware (IoT)</h3>
+        <table>
+          <tr><th>Componente</th><th>Por hospital</th><th>3 hospitales</th></tr>
+          <tr><td>Arduino + escáner de código de barras (30 kits)</td><td>$925</td><td>$2,775</td></tr>
+          <tr><td>Cables y conectores</td><td>$200</td><td>$600</td></tr>
+          <tr><td>UPS / respaldo eléctrico</td><td>$200</td><td>$600</td></tr>
+          <tr><td><strong>Total estimado</strong></td><td><strong>$925</strong></td><td><strong>$2,775</strong></td></tr>
+        </table>
+      </div>
+      <div class="cost-tabla">
+        <h3>💻 Costos de software (anual)</h3>
+        <table>
+          <tr><th>Componente</th><th>Modelo de costo</th><th>3 hospitales</th></tr>
+          <tr><td>Angular</td><td>Gratis en licencia, costo en desarrollo</td><td>$21,000–$24,000</td></tr>
+          <tr><td>MySQL Enterprise</td><td>$5,350/servidor</td><td>$16,050</td></tr>
+          <tr><td>Google Vision API</td><td>OCR recetas (10,000/mes)</td><td>$1,020/año</td></tr>
+          <tr><td>TensorFlow</td><td>Gratis + GPU opcional</td><td>$1,200–$18,000</td></tr>
+          <tr><td>Firebase Cloud Messaging</td><td>Gratis / Premium</td><td>$0–$2,400</td></tr>
+          <tr><td>Hosting y dominio</td><td>$372/año</td><td>$1,116/año</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="cost-total">
+      <h3>Inversión total en hardware para 3 hospitales</h3>
+      <strong>$2,775</strong>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTADOS -->
+<section class="resultados" id="resultados">
+  <div class="container">
+    <p class="sec-tag">Resultados y discusión</p>
+    <h2 class="sec-titulo">¿Qué lograría este sistema?</h2>
+    <div class="sec-divider"></div>
+    <div class="res-grid">
+      <div class="res-card">
+        <h4>⚡ Inventario en tiempo real</h4>
+        <p>La base de datos MySQL con sensores IoT muestra el stock actual de cada medicamento sin demoras, reduciendo tiempos de búsqueda para pacientes y personal.</p>
+      </div>
+      <div class="res-card">
+        <h4>📋 Cero errores de transcripción</h4>
+        <p>El OCR de Google Vision API elimina el registro manual de recetas, reduciendo errores médicos y acelerando la dispensación de medicamentos.</p>
+      </div>
+      <div class="res-card">
+        <h4>🔮 Predicción de desabastecimiento</h4>
+        <p>TensorFlow detecta patrones de consumo inusuales y alerta al personal antes de que un medicamento llegue a niveles críticos.</p>
+      </div>
+      <div class="res-card">
+        <h4>🗂️ Trazabilidad total</h4>
+        <p>Cada medicamento queda registrado desde su ingreso hasta la entrega al paciente, garantizando cumplimiento del Decreto Ejecutivo N.º 419.</p>
+      </div>
+      <div class="res-card">
+        <h4>💊 Mejor adherencia terapéutica</h4>
+        <p>Cuando el paciente accede a su medicamento a tiempo, no interrumpe su tratamiento, mejorando los resultados de salud a largo plazo.</p>
+      </div>
+      <div class="res-card">
+        <h4>💰 Reducción del gasto familiar</h4>
+        <p>Menos asegurados tendrán que comprar medicamentos en farmacias privadas, aliviando el impacto económico sobre familias que ya aportan al sistema.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCIAS -->
+<section class="internac" id="internac">
+  <div class="container">
+    <p class="sec-tag">Referentes internacionales</p>
+    <h2 class="sec-titulo">Casos que respaldan esta propuesta</h2>
+    <div class="sec-divider"></div>
+    <div class="paises">
+      <div class="pais">
+        <div class="pais-flag">🇵🇪</div>
+        <h4>Perú — Hospital Rebagliati (ESSALUD)</h4>
+        <p>Estudiantes de posgrado de la PUCP desarrollaron una plataforma tecnológica para optimizar la cadena de abastecimiento de medicamentos, utilizando inteligencia artificial y código de barras. El resultado fue una mejor planificación de compras y suministro oportuno que redujo la necesidad de acudir a farmacias privadas.</p>
+      </div>
+      <div class="pais">
+        <div class="pais-flag">🇵🇹</div>
+        <h4>Portugal — Farmácia Giro</h4>
+        <p>Un estudio aplicado en el sector farmacéutico portugués integró herramientas de trazabilidad para seguir el recorrido de los fármacos desde la prescripción hasta la entrega. Demostraron que la digitalización aumenta la adherencia terapéutica y garantiza acceso más confiable a medicamentos. (IEEE Xplore, 2018)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPO -->
+<section class="equipo" id="equipo">
+  <div class="container">
+    <p class="sec-tag">Forma de trabajo</p>
+    <h2 class="sec-titulo">El equipo detrás del proyecto</h2>
+    <div class="sec-divider"></div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">JC</div>
+        <h4>Jermary Castillo</h4>
+        <div class="rol">Investigadora · Estudiante de Licenciatura</div>
+        <p>Ingeniería en Sistemas y Computación · UTP Centro Regional de Veraguas</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">KB</div>
+        <h4>Kathia Barba</h4>
+        <div class="rol">Investigadora · Estudiante de Licenciatura</div>
+        <p>Ingeniería en Sistemas y Computación · UTP Centro Regional de Veraguas</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">MG</div>
+        <h4>Marvin González</h4>
+        <div class="rol">Profesor asesor</div>
+        <p>Universidad Tecnológica de Panamá · Centro Regional de Veraguas, Santiago</p>
+      </div>
+    </div>
+
+    <h3 style="color:var(--azul-osc);font-family:var(--ff-titulo);margin-bottom:16px;">Distribución de responsabilidades</h3>
+    <div class="resp-grid">
+      <div class="resp-item">
+        <h5>Jermary Castillo</h5>
+        <p>Revisión bibliográfica, redacción del artículo, análisis del marco legal (Decreto 419), diseño del módulo de autenticación y coordinación general del proyecto.</p>
+      </div>
+      <div class="resp-item">
+        <h5>Kathia Barba</h5>
+        <p>Investigación de experiencias internacionales, análisis económico y cotización de costos, diseño del módulo IoT y sistematización de datos estadísticos del INEC.</p>
+      </div>
+      <div class="resp-item">
+        <h5>Trabajo conjunto</h5>
+        <p>Diseño del sistema, definición de módulos tecnológicos, revisión cruzada del artículo y construcción de esta página web.</p>
+      </div>
+      <div class="resp-item">
+        <h5>Marvin González (asesor)</h5>
+        <p>Orientación metodológica, revisión del artículo y validación de resultados esperados del sistema propuesto.</p>
+      </div>
+    </div>
+
+    <h3 style="color:var(--azul-osc);font-family:var(--ff-titulo);margin:32px 0 16px;">Consideraciones finales individuales</h3>
+    <div class="consid-card">
+      <h5>Jermary Castillo</h5>
+      <p>Este proyecto me permitió entender de primera mano cómo la tecnología puede transformar servicios públicos esenciales. Fue desafiante encontrar datos concretos del problema en Veraguas, pero eso reforzó mi convicción de que la digitalización es urgente. Me quedo con la satisfacción de haber propuesto una solución viable y alineada con la normativa vigente que podría beneficiar a miles de asegurados.</p>
+    </div>
+    <div class="consid-card">
+      <h5>Kathia Barba</h5>
+      <p>Investigar los casos de Perú y Portugal me abrió los ojos sobre lo que ya se hace en otros países y lo rezagados que estamos en la gestión digital de medicamentos. El análisis económico fue la parte más retadora, pero aprendí que soluciones tecnológicas robustas pueden ser más accesibles de lo que se cree. Este proyecto reforzó mi interés en sistemas de salud digital y el impacto real que puede tener la ingeniería en la vida de las personas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IA ÉTICA -->
+<section class="ia-etica" id="ia">
+  <div class="container">
+    <p class="sec-tag">Transparencia y ética</p>
+    <h2 class="sec-titulo">Uso ético de inteligencia artificial</h2>
+    <div class="sec-divider"></div>
+    <p class="sec-sub">Las herramientas de IA fueron utilizadas como apoyo en fases específicas. Todo el contenido fue revisado, validado y es responsabilidad exclusiva del equipo.</p>
+    <div class="ia-grid">
+      <div class="ia-card">
+        <h4>🛠️ Herramientas utilizadas</h4>
+        <span class="tag-tool">Claude (Anthropic)</span>
+        <span class="tag-tool">ChatGPT (OpenAI)</span>
+        <span class="tag-tool">Gemini (Google)</span>
+        <p style="margin-top:12px;">Cada herramienta fue empleada en fases distintas, siempre bajo supervisión humana y verificación de resultados por parte del equipo.</p>
+      </div>
+      <div class="ia-card">
+        <h4>🎯 Propósito de uso</h4>
+        <ul>
+          <li><strong>Formulación:</strong> estructuración del problema y marco teórico.</li>
+          <li><strong>Diseño:</strong> generación de ideas para los módulos del sistema.</li>
+          <li><strong>Maquetación:</strong> construcción y diseño de esta página web.</li>
+          <li><strong>Revisión:</strong> revisión de redacción y coherencia del artículo.</li>
+        </ul>
+      </div>
+      <div class="ia-card">
+        <h4>💬 Ejemplo de prompt utilizado</h4>
+        <div class="prompt-box">Tenemos un artículo científico sobre un sistema digital para gestión de recetas en Veraguas, Panamá. Necesitamos una página web para GitHub Pages que explique el proyecto a un público general, con secciones de problema, metodología, sistema, costos, resultados, equipo y uso ético de IA. Tonos azules hospitalarios, diseño limpio, HTML/CSS puro sin dependencias.</div>
+      </div>
+      <div class="ia-card">
+        <h4>✅ Consideraciones éticas</h4>
+        <ul>
+          <li>Todo el contenido fue <strong>verificado por el equipo</strong> antes de publicarse.</li>
+          <li>Los datos estadísticos provienen de <strong>fuentes oficiales</strong> (INEC, CSS).</li>
+          <li>Las citas y referencias <strong>no fueron generadas por IA</strong>.</li>
+          <li>La IA no interpretó resultados ni redactó conclusiones por nosotras.</li>
+          <li>Las iteraciones con IA fueron documentadas y revisadas críticamente.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSIONES -->
+<section class="conclusiones" id="conclusiones">
+  <div class="container">
+    <p class="sec-tag" style="color:var(--cian);">Conclusiones</p>
+    <h2 class="sec-titulo">Lo que este proyecto aporta</h2>
+    <p class="sec-sub">El sistema propuesto es técnicamente viable y responde a un problema de salud pública real que afecta a miles de panameños en Veraguas.</p>
+    <div class="concl-grid">
+      <div class="concl-item">
+        <h4>🏥 Impacto hospitalario</h4>
+        <p>Reduce errores de inventario, elimina transcripción manual de recetas y agiliza la atención en farmacias hospitalarias.</p>
+      </div>
+      <div class="concl-item">
+        <h4>👥 Impacto social</h4>
+        <p>Contribuye a la equidad en salud: los asegurados recibirían sus medicamentos sin tener que comprarlos de su propio bolsillo.</p>
+      </div>
+      <div class="concl-item">
+        <h4>📜 Cumplimiento legal</h4>
+        <p>Alinea la operación hospitalaria con lo exigido por el Decreto Ejecutivo N.º 419 de 2024 sobre trazabilidad y distribución.</p>
+      </div>
+      <div class="concl-item">
+        <h4>🔬 Trabajo futuro</h4>
+        <p>Se recomienda prueba piloto, integración con receta digital, exploración de blockchain para trazabilidad reforzada y medición del impacto económico.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p><strong>JIC-Nacional 2026 · X Congreso IESTEC</strong></p>
+  <p style="margin-top:6px;">Jermary Castillo · Kathia Barba · Asesor: Marvin González</p>
+  <p style="margin-top:6px;">Universidad Tecnológica de Panamá · Centro Regional de Veraguas · Santiago</p>
+  <p style="margin-top:10px;opacity:.5;">jermary.castillo@utp.ac.pa · kathia.barba@utp.ac.pa · Marvin.gonzalez2@utp.ac.pa</p>
+</footer>
+
+</body>
+</html>
